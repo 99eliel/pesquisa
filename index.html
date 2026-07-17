@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6b62">
+  <meta name="description" content="Pesquisa de satisfação da UPA de Pontalina">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pesquisa de Satisfação | UPA Pontalina</title>
+  <link rel="manifest" href="manifest.webmanifest?v=1.0.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=1.0.0">
+  <link rel="apple-touch-icon" href="icon-192.png?v=1.0.0">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+  <noscript>
+    <div class="noscript">Ative o JavaScript do navegador para utilizar este sistema.</div>
+  </noscript>
+
+  <div id="offlineBanner" class="offline-banner" hidden>
+    Você está sem internet. Reconecte para enviar a avaliação.
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="Página inicial">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" role="img">
+          <rect x="25" y="8" width="14" height="48" rx="4"></rect>
+          <rect x="8" y="25" width="48" height="14" rx="4"></rect>
+        </svg>
+      </span>
+      <span>
+        <strong>UPA Pontalina</strong>
+        <small>Pesquisa de Satisfação</small>
+      </span>
+    </a>
+
+    <div class="header-actions">
+      <button id="installBtn" class="btn btn-light btn-small" type="button" hidden>
+        Instalar aplicativo
+      </button>
+      <button id="adminAccessBtn" class="btn btn-outline btn-small" type="button">
+        Área administrativa
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="surveyView" class="view survey-view" aria-labelledby="surveyTitle">
+      <div class="hero-card">
+        <div class="hero-copy">
+          <span class="eyebrow">Sua opinião faz diferença</span>
+          <h1 id="surveyTitle">Como foi seu atendimento hoje?</h1>
+          <p>
+            Avalie cada etapa do atendimento. A pesquisa é anônima e leva menos de um minuto.
+          </p>
+        </div>
+        <div class="hero-badge" aria-hidden="true">
+          <span>1 min</span>
+          <small>para responder</small>
+        </div>
+      </div>
+
+      <form id="surveyForm" novalidate>
+        <div id="surveySections" class="survey-grid"></div>
+
+        <div id="formAlert" class="form-alert" role="alert" hidden></div>
+
+        <div class="privacy-note">
+          <span class="privacy-icon" aria-hidden="true">✓</span>
+          <p>
+            Nenhum nome, CPF ou dado clínico será solicitado. As respostas serão utilizadas somente para melhoria do atendimento.
+          </p>
+        </div>
+
+        <button id="submitSurveyBtn" class="btn btn-primary btn-submit" type="submit">
+          <span class="btn-label">Enviar avaliação</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+    </section>
+
+    <section id="adminView" class="view admin-view" hidden aria-labelledby="dashboardTitle">
+      <div class="admin-topbar">
+        <div>
+          <span class="eyebrow">Gestão da qualidade</span>
+          <h1 id="dashboardTitle">Painel de satisfação</h1>
+          <p id="adminWelcome">Acompanhe os indicadores e os principais pontos de atenção.</p>
+        </div>
+        <div class="admin-topbar-actions">
+          <button id="refreshDataBtn" class="btn btn-light" type="button">Atualizar dados</button>
+          <button id="backToSurveyBtn" class="btn btn-outline-dark" type="button">Abrir pesquisa</button>
+          <button id="logoutBtn" class="btn btn-danger-soft" type="button">Sair</button>
+        </div>
+      </div>
+
+      <section class="filter-panel" aria-label="Filtros do relatório">
+        <div class="filter-field">
+          <label for="startDateFilter">Data inicial</label>
+          <input id="startDateFilter" type="date">
+        </div>
+        <div class="filter-field">
+          <label for="endDateFilter">Data final</label>
+          <input id="endDateFilter" type="date">
+        </div>
+        <div class="filter-field">
+          <label for="sectorFilter">Setor</label>
+          <select id="sectorFilter">
+            <option value="todos">Todos os setores</option>
+            <option value="recepcao">Recepção</option>
+            <option value="triagem">Triagem</option>
+            <option value="atendimentoMedico">Atendimento médico</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="ratingFilter">Nota</label>
+          <select id="ratingFilter">
+            <option value="todas">Todas as notas</option>
+            <option value="baixas">Notas de 1 a 3</option>
+            <option value="5">5 estrelas</option>
+            <option value="4">4 estrelas</option>
+            <option value="3">3 estrelas</option>
+            <option value="2">2 estrelas</option>
+            <option value="1">1 estrela</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button id="applyFiltersBtn" class="btn btn-primary" type="button">Aplicar filtros</button>
+          <button id="clearFiltersBtn" class="btn btn-light" type="button">Limpar</button>
+        </div>
+      </section>
+
+      <div id="adminAlert" class="form-alert" role="alert" hidden></div>
+
+      <section id="metricsGrid" class="metrics-grid" aria-label="Indicadores principais"></section>
+
+      <div class="dashboard-grid">
+        <section class="panel panel-large">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-kicker">Visão geral</span>
+              <h2>Média por setor</h2>
+            </div>
+          </div>
+          <div id="sectorAverages" class="sector-averages"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <span class="panel-kicker">Distribuição</span>
+              <h2>Avaliações por nota</h2>
+            </div>
+          </div>
+          <div id="ratingDistribution" class="rating-distribution"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-heading panel-heading-wrap">
+          <div>
+            <span class="panel-kicker">Motivos selecionados</span>
+            <h2>Principais pontos de atenção</h2>
+          </div>
+          <span id="issuesSubtitle" class="panel-subtitle">Considerando notas de 1 a 3 estrelas</span>
+        </div>
+        <div id="issuesChart" class="issues-chart"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading panel-heading-wrap">
+          <div>
+            <span class="panel-kicker">Registros</span>
+            <h2>Avaliações recebidas</h2>
+          </div>
+          <div class="report-actions">
+            <button id="exportCsvBtn" class="btn btn-light" type="button">Exportar Excel/CSV</button>
+            <button id="printReportBtn" class="btn btn-light" type="button">Imprimir relatório</button>
+          </div>
+        </div>
+
+        <div class="table-meta">
+          <span id="tableCount">0 avaliações</span>
+          <span>Exibindo até 300 registros na tabela</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data e hora</th>
+                <th>Recepção</th>
+                <th>Triagem</th>
+                <th>Atendimento médico</th>
+                <th>Média</th>
+                <th>Motivos e observações</th>
+              </tr>
+            </thead>
+            <tbody id="evaluationsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyTable" class="empty-state" hidden>
+          Nenhuma avaliação encontrada para os filtros selecionados.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <strong>UPA de Pontalina</strong>
+    <span>Sistema desenvolvido e emprestado por Eliel do Carmo</span>
+    <small>Versão 1.0.0</small>
+  </footer>
+
+  <dialog id="loginDialog" class="modal login-modal">
+    <form id="loginForm" method="dialog" novalidate>
+      <button id="closeLoginBtn" class="modal-close" type="button" aria-label="Fechar">×</button>
+      <div class="modal-icon" aria-hidden="true">🔐</div>
+      <span class="eyebrow">Acesso restrito</span>
+      <h2>Área administrativa</h2>
+      <p>Entre com o e-mail e a senha cadastrados no Firebase Authentication.</p>
+
+      <label class="input-label" for="adminEmail">E-mail</label>
+      <input id="adminEmail" name="email" type="email" autocomplete="username" required placeholder="seuemail@exemplo.com">
+
+      <label class="input-label" for="adminPassword">Senha</label>
+      <div class="password-field">
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+        <button id="togglePasswordBtn" type="button" aria-label="Mostrar ou ocultar senha">Mostrar</button>
+      </div>
+
+      <div id="loginAlert" class="form-alert" role="alert" hidden></div>
+
+      <button id="loginBtn" class="btn btn-primary btn-block" type="submit">
+        <span class="btn-label">Entrar</span>
+        <span class="btn-spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+  </dialog>
+
+  <dialog id="successDialog" class="modal success-modal">
+    <div class="success-check" aria-hidden="true">✓</div>
+    <h2>Obrigado pela sua avaliação!</h2>
+    <p>Sua opinião ajuda a melhorar os serviços da UPA de Pontalina.</p>
+    <div class="reset-progress" aria-hidden="true"><span></span></div>
+    <button id="newSurveyBtn" class="btn btn-primary btn-block" type="button">Fazer nova avaliação</button>
+  </dialog>
+
+  <script type="module" src="app.js?v=1.0.0"></script>
+</body>
+</html>

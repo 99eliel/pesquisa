@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.perfil == 'admin'
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.ativo == true;
+    }
+
+    function validSector(data, allowedReasons) {
+      return data is map
+        && data.keys().hasAll(['nota', 'motivos', 'comentario'])
+        && data.keys().hasOnly(['nota', 'motivos', 'comentario'])
+        && data.nota is int
+        && data.nota >= 1
+        && data.nota <= 5
+        && data.motivos is list
+        && data.motivos.size() <= 4
+        && data.motivos.hasOnly(allowedReasons)
+        && data.comentario is string
+        && data.comentario.size() <= 500
+        && (
+          (data.nota <= 3 && data.motivos.size() >= 1)
+          ||
+          (data.nota >= 4 && data.motivos.size() == 0 && data.comentario == '')
+        );
+    }
+
+    function validEvaluation() {
+      let data = request.resource.data;
+
+      return data.keys().hasAll([
+          'schemaVersao',
+          'recepcao',
+          'triagem',
+          'atendimentoMedico',
+          'mediaGeral',
+          'temNotaBaixa',
+          'criadoEm',
+          'dataHoraLocal',
+          'diaLocal',
+          'mesLocal',
+          'origem',
+          'status',
+          'versaoApp'
+        ])
+        && data.keys().hasOnly([
+          'schemaVersao',
+          'recepcao',
+          'triagem',
+          'atendimentoMedico',
+          'mediaGeral',
+          'temNotaBaixa',
+          'criadoEm',
+          'dataHoraLocal',
+          'diaLocal',
+          'mesLocal',
+          'origem',
+          'status',
+          'versaoApp'
+        ])
+        && data.schemaVersao == 1
+        && validSector(data.recepcao, [
+          'atendimento_pouco_cordial',
+          'demora_atendimento',
+          'falta_orientacao',
+          'desorganizacao'
+        ])
+        && validSector(data.triagem, [
+          'demora_triagem',
+          'profissional_pouco_atencioso',
+          'nao_se_sentiu_ouvido',
+          'falta_explicacao_risco'
+        ])
+        && validSector(data.atendimentoMedico, [
+          'medico_pouco_atencioso',
+          'medico_pouco_cordial',
+          'consulta_rapida_superficial',
+          'falta_explicacao_tratamento'
+        ])
+        && data.mediaGeral is number
+        && data.mediaGeral >= 1
+        && data.mediaGeral <= 5
+        && data.temNotaBaixa is bool
+        && data.temNotaBaixa == (
+          data.recepcao.nota <= 3
+          || data.triagem.nota <= 3
+          || data.atendimentoMedico.nota <= 3
+        )
+        && data.criadoEm is timestamp
+        && data.criadoEm == request.time
+        && data.dataHoraLocal is string
+        && data.dataHoraLocal.size() >= 19
+        && data.dataHoraLocal.size() <= 40
+        && data.diaLocal is string
+        && data.diaLocal.size() == 10
+        && data.mesLocal is string
+        && data.mesLocal.size() == 7
+        && data.origem in ['navegador', 'aplicativo']
+        && data.status == 'nova'
+        && data.versaoApp is string
+        && data.versaoApp.size() <= 20;
+    }
+
+    match /usuarios/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update, delete: if false;
+    }
+
+    match /avaliacoes/{evaluationId} {
+      allow create: if validEvaluation();
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
